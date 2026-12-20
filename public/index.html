@@ -46,8 +46,20 @@
 <script>
 const $=id=>document.getElementById(id);let allNews=[],activeFilter='all';
 function getText(o,keys){for(const k of keys)if(o?.[k])return String(o[k]);return ''}
+function cleanText(value){
+ let s=String(value??'');
+ // Finnhub sometimes returns HTML markup or HTML-escaped markup in article descriptions.
+ for(let i=0;i<3;i++){
+  const doc=new DOMParser().parseFromString(s,'text/html');
+  const next=doc.body.textContent||'';
+  if(next===s)break;
+  s=next;
+ }
+ return s.replace(/<\/?[a-z][^>]*>/gi,' ')
+         .replace(/\s+/g,' ').trim();
+}
 function classify(text){
- const t=text.toLowerCase();
+ const t=cleanText(text).toLowerCase();
  const positive=['beats forecast','stronger than expected','rises more than expected','hawkish','rate hike','higher interest rates','inflation rises','jobs growth','surge','rally','gains'];
  const negative=['misses forecast','weaker than expected','falls more than expected','dovish','rate cut','lower interest rates','inflation cools','job losses','slump','decline','recession'];
  let p=positive.filter(w=>t.includes(w)).length,n=negative.filter(w=>t.includes(w)).length;
@@ -57,10 +69,10 @@ function classify(text){
 }
 function analyzeXauNews(items){
  const rules=[
-  {w:['dollar weakens','dollar falls','usd falls','weaker dollar','dxy falls','dollar declines'],s:2,r:'USD melemah dapat mendukung emas.'},
-  {w:['dollar strengthens','dollar rises','stronger dollar','usd gains','dxy rises','dollar rallies'],s:-2,r:'USD menguat dapat menekan emas.'},
-  {w:['treasury yields fall','yields decline','lower bond yields','real yields fall','yield drops'],s:2,r:'Yield turun dapat mengurangi biaya peluang memegang emas.'},
-  {w:['treasury yields rise','yields climb','higher bond yields','real yields rise','yield jumps'],s:-2,r:'Yield naik dapat menjadi tekanan bagi emas.'},
+  {w:['dollar weakens','dollar falls','usd falls','weaker dollar','dxy falls','dollar declines','greenback weakens','us dollar slides'],s:2,r:'USD melemah dapat mendukung emas.'},
+  {w:['dollar strengthens','dollar rises','stronger dollar','usd gains','dxy rises','dollar rallies','greenback strengthens','us dollar climbs'],s:-2,r:'USD menguat dapat menekan emas.'},
+  {w:['treasury yields fall','yields decline','lower bond yields','real yields fall','yield drops','bond yields retreat'],s:2,r:'Yield turun dapat mengurangi biaya peluang memegang emas.'},
+  {w:['treasury yields rise','yields climb','higher bond yields','real yields rise','yield jumps','bond yields climb'],s:-2,r:'Yield naik dapat menjadi tekanan bagi emas.'},
   {w:['fed signals rate cut','fed cuts rates','rate cut','dovish fed','easing cycle'],s:2,r:'Ekspektasi pelonggaran Fed cenderung mendukung emas.'},
   {w:['fed signals hike','fed hikes rates','rate hike','hawkish fed','higher for longer'],s:-2,r:'Ekspektasi suku bunga tinggi cenderung menekan emas.'},
   {w:['geopolitical tensions','war escalates','military conflict','safe haven demand','geopolitical risk'],s:1,r:'Risiko geopolitik dapat meningkatkan permintaan safe haven.'},
@@ -70,7 +82,7 @@ function analyzeXauNews(items){
  ];
  let score=0, reasons=[], assessed=0;
  for(const item of items){
-  const t=(getText(item,['title','headline'])+' '+getText(item,['summary','text','description'])).toLowerCase();
+  const t=cleanText(getText(item,['title','headline'])+' '+getText(item,['summary','text','description'])).toLowerCase();
   if(!t.trim())continue;
   let local=0, localReasons=[];
   for(const rule of rules) if(rule.w.some(w=>t.includes(w))){local+=rule.s;localReasons.push(rule.r);}
@@ -106,7 +118,7 @@ function renderNews(){
  }).join('');
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function safeUrl(s){try{const u=new URL(s);return ['https:','http:'].includes(u.protocol)?esc(u.href):'#'}catch{return '#'}}
+function safeUrl(s){try{const u=new URL(cleanText(s));return ['https:','http:'].includes(u.protocol)?esc(u.href):'#'}catch{return '#'}}
 async function loadNews(){
  try{const r=await fetch('/api/news',{cache:'no-store'}),d=await r.json();if(!r.ok)throw Error(d.error||'News API error');
   allNews=Array.isArray(d.data)?d.data:Array.isArray(d.news)?d.news:Array.isArray(d)?d:[];
