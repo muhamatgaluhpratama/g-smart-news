@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111c"><title>G SMART NEWS — News Intelligence</title>
+<style>
+:root{--bg:#050b13;--panel:#0d1724;--line:#203246;--muted:#8291a3;--text:#e8eef6;--green:#52d6a0;--red:#ff7180;--gold:#d8bd69;--blue:#72bce9}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#18344b,transparent 42%),#050b13;color:var(--text);font:14px Inter,system-ui,sans-serif;padding:20px 12px}
+.wrap{max-width:900px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px;flex-wrap:wrap}.brand{font-size:21px;font-weight:800}.brand span{color:#8abbd8}.sub{color:var(--muted);font-size:10px;margin-top:3px;letter-spacing:.4px}.status{font-size:9px;border:1px solid #28513f;color:var(--green);padding:6px 9px;border-radius:20px;background:#0c201b}
+.card{background:linear-gradient(145deg,#111d2a,#0b141f);border:1px solid var(--line);border-radius:15px;padding:15px;margin-bottom:13px}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.head h2{font-size:12px;margin:0;color:#c3d0de}.muted{color:var(--muted);font-size:10px}.tag{font-size:8px;color:#a9cce4;background:#142638;border-radius:5px;padding:4px 6px;white-space:nowrap}.filters{display:flex;gap:7px;flex-wrap:wrap}.filter{background:#0c1723;color:#9aabba;border:1px solid #23364a;padding:7px 10px;border-radius:8px;font-size:10px;cursor:pointer}.filter.active{color:#c8e7fa;border-color:#47708b;background:#142a3b}.news{display:grid;gap:9px}.item{background:#0b1520;border:1px solid #1b2b3b;border-radius:11px;padding:12px}.itemtop{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:7px}.source{font-size:8px;color:#7d91a6}.headline{font-size:12px;line-height:1.5;font-weight:750}.summary{font-size:10px;color:#9aaabc;line-height:1.6;margin-top:7px}.analysis{border-left:2px solid var(--gold);padding:7px 9px;margin-top:9px;background:#17180f;color:#c9bd8d;font-size:10px;line-height:1.55}.analysis.pos{border-color:var(--green);background:#0d1d19;color:#8bd8b7}.analysis.neg{border-color:var(--red);background:#211319;color:#f1a0a8}.meta{font-size:8px;color:#64788d;margin-top:8px}.event{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #1a2938}.event:last-child{border:0}.impact{width:4px;border-radius:4px;background:var(--gold);flex:none}.impact.high{background:var(--red)}.eventtitle{font-size:10px;font-weight:700}.eventmeta{font-size:9px;color:var(--muted);margin-top:4px}.layout{display:grid;grid-template-columns:1fr 300px;gap:13px}.error{font-size:10px;color:#ff9ca6;line-height:1.5}.refresh{border:1px solid #34536a;background:#142a3b;color:#bce2f7;border-radius:8px;padding:7px 10px;font-size:10px;cursor:pointer}.note{font-size:9px;color:#8999aa;line-height:1.6}.footer{color:#5d7084;font-size:9px;text-align:center;padding:10px}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.aside{order:2}} 
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div><div class="brand">↗ G SMART NEWS <span>AI</span></div><div class="sub">REAL-TIME FOREX NEWS & ECONOMIC INTELLIGENCE</div></div><div class="status" id="status">● CONNECTING</div></header>
+<div class="layout">
+<section>
+ <div class="card"><div class="head"><h2>Latest forex news</h2><button class="refresh" id="refresh">Refresh</button></div>
+  <div class="filters" id="filters"><button class="filter active" data-filter="all">All news</button><button class="filter" data-filter="USD">USD</button><button class="filter" data-filter="GOLD">Gold</button><button class="filter" data-filter="EUR">EUR</button><button class="filter" data-filter="GBP">GBP</button><button class="filter" data-filter="JPY">JPY</button></div>
+ </div>
+ <div class="news" id="news"><div class="card muted">Memuat berita aktual...</div></div>
+ <div class="note" style="margin-top:10px">Analisis ringkas pada setiap berita menggunakan klasifikasi kata kunci dan konteks pasar. Ini bukan model AI generatif dan bukan rekomendasi transaksi. Baca artikel sumber untuk konteks lengkap.</div>
+</section>
+<aside class="aside">
+ <div class="card"><div class="head"><h2>Economic calendar</h2><span class="tag">7 DAYS</span></div><div id="calendar" class="muted">Memuat kalender...</div><div class="meta">Economic calendar by ShowMyTrades</div></div>
+ <div class="card"><div class="head"><h2>News impact guide</h2></div>
+  <div class="note"><b style="color:#d9e4ef">USD / Federal Reserve</b><br>Data inflasi, tenaga kerja, suku bunga, dan pernyataan Fed dapat mengubah ekspektasi kebijakan moneter.</div><br>
+  <div class="note"><b style="color:#d9e4ef">Gold / XAUUSD</b><br>Emas sering sensitif terhadap USD, imbal hasil obligasi, ekspektasi suku bunga, dan risiko geopolitik. Hubungannya tidak selalu searah.</div><br>
+  <div class="note"><b style="color:#d9e4ef">EUR / GBP / JPY</b><br>Perhatikan keputusan ECB, BoE, BoJ, inflasi, pertumbuhan, dan komentar pejabat bank sentral.</div>
+ </div>
+</aside>
+</div><div class="footer">G SMART NEWS · NEWS ANALYSIS ONLY · EDUCATIONAL INFORMATION</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let allNews=[],activeFilter='all';
+function getText(o,keys){for(const k of keys)if(o?.[k])return String(o[k]);return ''}
+function classify(text){
+ const t=text.toLowerCase();
+ const positive=['beats forecast','stronger than expected','rises more than expected','hawkish','rate hike','higher interest rates','inflation rises','jobs growth','surge','rally','gains'];
+ const negative=['misses forecast','weaker than expected','falls more than expected','dovish','rate cut','lower interest rates','inflation cools','job losses','slump','decline','recession'];
+ let p=positive.filter(w=>t.includes(w)).length,n=negative.filter(w=>t.includes(w)).length;
+ if(p===n)return {tone:'mixed',label:'MIXED / UNCLEAR',usd:'Dampak USD belum jelas',gold:'Dampak emas belum dapat disimpulkan',cls:''};
+ if(p>n)return {tone:'positive',label:'POSITIVE TONE',usd:'Nada berita cenderung mendukung USD jika berkaitan dengan ekonomi/Fed.',gold:'USD atau yield yang menguat dapat menjadi tekanan bagi emas, tetapi perlu konfirmasi pasar.',cls:'pos'};
+ return {tone:'negative',label:'NEGATIVE TONE',usd:'Nada berita cenderung menekan USD jika berkaitan dengan ekonomi/Fed.',gold:'USD atau yield yang melemah dapat mendukung emas, tetapi perlu konfirmasi pasar.',cls:'neg'};
+}
+function matches(n,f){
+ if(f==='all')return true;const s=(JSON.stringify(n)).toUpperCase();
+ if(f==='GOLD')return s.includes('GOLD')||s.includes('XAU')||s.includes('BULLION');
+ return s.includes(f)|| (f==='USD'&&s.includes('UNITED STATES'));
+}
+function renderNews(){
+ const rows=allNews.filter(n=>matches(n,activeFilter));
+ if(!rows.length){$('news').innerHTML='<div class="card muted">Tidak ada berita untuk filter ini.</div>';return}
+ $('news').innerHTML=rows.map(n=>{
+  const title=getText(n,['title','headline','news_title'])||'News headline';
+  const desc=getText(n,['text','description','summary','content']);
+  const source=getText(n,['source','news_source','site'])||'Forex news feed';
+  const date=getText(n,['date','published_at','published','datetime']);
+  const url=getText(n,['link','url']);
+  const a=classify(title+' '+desc);
+  return `<article class="item"><div class="itemtop"><span class="source">${source}</span><span class="tag">${a.label}</span></div><div class="headline">${esc(title)}</div>${desc?`<div class="summary">${esc(desc.slice(0,360))}${desc.length>360?'…':''}</div>`:''}<div class="analysis ${a.cls}"><b>Market context:</b> ${a.usd}<br>${a.gold}</div><div class="meta">${esc(date)} ${url?`· <a href="${safeUrl(url)}" target="_blank" rel="noopener" style="color:#83bfe2">Baca sumber ↗</a>`:''}</div></article>`;
+ }).join('');
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function safeUrl(s){try{const u=new URL(s);return ['https:','http:'].includes(u.protocol)?esc(u.href):'#'}catch{return '#'}}
+async function loadNews(){
+ try{const r=await fetch('/api/news',{cache:'no-store'}),d=await r.json();if(!r.ok)throw Error(d.error||'News API error');
+  allNews=Array.isArray(d.data)?d.data:Array.isArray(d.news)?d.news:Array.isArray(d)?d:[];
+  $('status').textContent='● NEWS FEED CONNECTED';renderNews();
+  if(!allNews.length)$('news').innerHTML='<div class="card muted">Provider terhubung, tetapi belum ada berita pada respons.</div>';
+ }catch(e){$('status').textContent='● API NOT READY';$('news').innerHTML=`<div class="card error">${esc(e.message)}<br><br>Pasang FOREX_NEWS_API_TOKEN di file .env lalu restart server.</div>`}
+}
+async function loadCalendar(){
+ try{const r=await fetch('/api/calendar'),d=await r.json();if(!r.ok)throw Error(d.error||'Calendar error');
+  const events=Array.isArray(d.events)?d.events:[];
+  $('calendar').innerHTML=events.length?events.slice(0,15).map(e=>{
+   const dt=e.time||e.date||new Date((e.ts||0)*1000).toISOString();
+   return `<div class="event"><div class="impact ${e.impact==='high'?'high':''}"></div><div><div class="eventtitle">${esc(e.title||'Economic event')} · ${esc(e.currency||'')}</div><div class="eventmeta">${esc(e.impact||'')} · ${esc(dt)}<br>Forecast: ${esc(e.forecast||'—')} · Previous: ${esc(e.previous||'—')} · Actual: ${esc(e.actual||'—')}</div></div></div>`;
+  }).join(''):'Tidak ada event pada periode ini.';
+ }catch(e){$('calendar').innerHTML=`<div class="error">${esc(e.message)}</div>`}
+}
+$('filters').addEventListener('click',e=>{const b=e.target.closest('button[data-filter]');if(!b)return;activeFilter=b.dataset.filter;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));renderNews()});
+$('refresh').addEventListener('click',()=>{loadNews();loadCalendar()});
+loadNews();loadCalendar();setInterval(loadNews,180000);setInterval(loadCalendar,300000);
+</script></body></html>
