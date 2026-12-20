@@ -8,14 +8,13 @@
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#18344b,transparent 42%),#050b13;color:var(--text);font:14px Inter,system-ui,sans-serif;padding:20px 12px}
 .wrap{max-width:900px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px;flex-wrap:wrap}.brand{font-size:21px;font-weight:800}.brand span{color:#8abbd8}.sub{color:var(--muted);font-size:10px;margin-top:3px;letter-spacing:.4px}.status{font-size:9px;border:1px solid #28513f;color:var(--green);padding:6px 9px;border-radius:20px;background:#0c201b}
 .card{background:linear-gradient(145deg,#111d2a,#0b141f);border:1px solid var(--line);border-radius:15px;padding:15px;margin-bottom:13px}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.head h2{font-size:12px;margin:0;color:#c3d0de}.muted{color:var(--muted);font-size:10px}.tag{font-size:8px;color:#a9cce4;background:#142638;border-radius:5px;padding:4px 6px;white-space:nowrap}.filters{display:flex;gap:7px;flex-wrap:wrap}.filter{background:#0c1723;color:#9aabba;border:1px solid #23364a;padding:7px 10px;border-radius:8px;font-size:10px;cursor:pointer}.filter.active{color:#c8e7fa;border-color:#47708b;background:#142a3b}.news{display:grid;gap:9px}.item{background:#0b1520;border:1px solid #1b2b3b;border-radius:11px;padding:12px}.itemtop{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:7px}.source{font-size:8px;color:#7d91a6}.headline{font-size:12px;line-height:1.5;font-weight:750}.summary{font-size:10px;color:#9aaabc;line-height:1.6;margin-top:7px}.analysis{border-left:2px solid var(--gold);padding:7px 9px;margin-top:9px;background:#17180f;color:#c9bd8d;font-size:10px;line-height:1.55}.analysis.pos{border-color:var(--green);background:#0d1d19;color:#8bd8b7}.analysis.neg{border-color:var(--red);background:#211319;color:#f1a0a8}.meta{font-size:8px;color:#64788d;margin-top:8px}.event{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #1a2938}.event:last-child{border:0}.impact{width:4px;border-radius:4px;background:var(--gold);flex:none}.impact.high{background:var(--red)}.eventtitle{font-size:10px;font-weight:700}.eventmeta{font-size:9px;color:var(--muted);margin-top:4px}.layout{display:grid;grid-template-columns:1fr 300px;gap:13px}.ultra-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:11px}.ultra-box{background:#0a1420;border:1px solid #1b2b3b;border-radius:9px;padding:10px}.ultra-box b{font-size:12px}.history{display:grid;gap:7px;max-height:220px;overflow:auto}.history-row{display:flex;justify-content:space-between;gap:8px;padding:8px 9px;border:1px solid #1b2b3b;background:#0a1420;border-radius:8px;font-size:9px}.history-row span:last-child{font-weight:800}.sentiment-track{display:flex;height:6px;overflow:hidden;border-radius:8px;background:#1b2a39;margin-top:9px}.sentiment-track i{display:block;height:100%;width:0}.sentiment-track #sent-pos{background:var(--green)}.sentiment-track #sent-neg{background:var(--red)}.sentiment-track #sent-mix{background:#8291a3}.max-watch{border:1px solid #25384b;background:#0a1420;border-radius:9px;padding:10px;margin-top:10px}.max-watch b{font-size:10px;color:#d9e4ef}.max-watch p{font-size:9px;line-height:1.6;color:#9aabba;margin:5px 0 0}.fresh{color:var(--green)}.stale{color:var(--gold)}.event-pill{display:inline-block;padding:3px 6px;border-radius:5px;font-size:8px;background:#26313d;color:#cbd8e5;margin:3px 3px 0 0}.event-pill.high{background:#351a22;color:#ff9da8}.event-pill.medium{background:#302919;color:#e6cb82}.error{font-size:10px;color:#ff9ca6;line-height:1.5}.refresh{border:1px solid #34536a;background:#142a3b;color:#bce2f7;border-radius:8px;padding:7px 10px;font-size:10px;cursor:pointer}.note{font-size:9px;color:#8999aa;line-height:1.6}.footer{color:#5d7084;font-size:9px;text-align:center;padding:10px}
-@media(max-width:720px){.layout{grid-template-columns:1fr}.aside{order:2}} 
+@media(max-width:720px){.layout{grid-template-columns:1fr}.aside{order:2}}
 </style>
 </head>
 <body><main class="wrap">
 <header class="top"><div><div class="brand">↗ G SMART NEWS <span>MAX</span></div><div class="sub">REAL-TIME FOREX NEWS & ECONOMIC INTELLIGENCE</div></div><div class="status" id="status">● CONNECTING</div></header>
 <div class="layout">
 <section>
-
  <div class="card" id="xau-card">
   <div class="head"><h2>XAUUSD NEWS BIAS</h2><span class="tag">NEWS-BASED · EDUCATIONAL</span></div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
@@ -40,7 +39,6 @@
   <div class="meta" style="margin-top:10px">Recent bias history · tersimpan di browser ini</div>
   <div class="history" id="ultra-history"><div class="muted">Riwayat akan muncul setelah analisis pertama.</div></div>
  </div>
-
  <div class="card"><div class="head"><h2>Latest forex news</h2><button class="refresh" id="refresh">Refresh</button></div>
   <div class="filters" id="filters">
    <button class="filter active" data-filter="all">All news</button><button class="filter" data-filter="USD">USD</button><button class="filter" data-filter="GOLD">Gold</button><button class="filter" data-filter="EUR">EUR</button><button class="filter" data-filter="GBP">GBP</button><button class="filter" data-filter="JPY">JPY</button><button class="filter" data-filter="AUD">AUD</button>
@@ -72,15 +70,13 @@ const $=id=>document.getElementById(id);let allNews=[],activeFilter='all';
 function getText(o,keys){for(const k of keys)if(o?.[k])return String(o[k]);return ''}
 function cleanText(value){
  let s=String(value??'');
- // Finnhub sometimes returns HTML markup or HTML-escaped markup in article descriptions.
  for(let i=0;i<3;i++){
   const doc=new DOMParser().parseFromString(s,'text/html');
   const next=doc.body.textContent||'';
   if(next===s)break;
   s=next;
  }
- return s.replace(/<\/?[a-z][^>]*>/gi,' ')
-         .replace(/\s+/g,' ').trim();
+ return s.replace(/<\/?[a-z][^>]*>/gi,' ').replace(/\s+/g,' ').trim();
 }
 function classify(text){
  const t=cleanText(text).toLowerCase();
@@ -91,7 +87,6 @@ function classify(text){
  if(p>n)return {tone:'positive',label:'POSITIVE TONE',usd:'Nada berita cenderung mendukung USD jika berkaitan dengan ekonomi/Fed.',gold:'USD atau yield yang menguat dapat menjadi tekanan bagi emas, tetapi perlu konfirmasi pasar.',cls:'pos'};
  return {tone:'negative',label:'NEGATIVE TONE',usd:'Nada berita cenderung menekan USD jika berkaitan dengan ekonomi/Fed.',gold:'USD atau yield yang melemah dapat mendukung emas, tetapi perlu konfirmasi pasar.',cls:'neg'};
 }
-
 const HISTORY_KEY='gsmartnews_xau_history_v1';
 function getHistory(){
  try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]').filter(x=>x&&typeof x.score==='number').slice(0,12)}
@@ -132,7 +127,6 @@ function sentimentMix(items){
  }
  return {pos,neg,mix};
 }
-
 function getNewsTimestamp(item){
  const raw=getText(item,['datetime','published_at','published','date']);
  let n=Number(raw);
@@ -196,4 +190,141 @@ function analyzeXauNews(items){
     if(rule.impact==='high')localImpact='high';
     else if(rule.impact==='medium'&&localImpact!=='high')localImpact='medium';
     rule.w.filter(w=>t.includes(w)).forEach(w=>signals.add(w));
-  
+   }
+  }
+  if(!localReasons.length)continue;
+  const ts=getNewsTimestamp(item);
+  const age=ts?Math.max(0,now-ts):24*3600000;
+  const freshness=age<3600000?1:age<6*3600000?0.85:age<24*3600000?0.65:0.4;
+  weighted+=local*freshness;
+  assessed++;
+  if(localImpact==='high')high++;
+  else if(localImpact==='medium')medium++;
+  reasons.push(...localReasons);
+ }
+ const score=Math.max(-10,Math.min(10,Math.round(weighted)));
+ const bias=score>=3?'BUY BIAS':score<=-3?'SELL BIAS':'WAIT';
+ const color=score>=3?'var(--green)':score<=-3?'var(--red)':'var(--gold)';
+ const impact=high?'HIGH':medium?'MEDIUM':'LOW';
+ $('xau-bias').textContent=bias;$('xau-bias').style.color=color;
+ $('xau-score').textContent=(score>0?'+':'')+score;
+ $('xau-meter').style.width=((score+10)/20*100)+'%';$('xau-meter').style.background=color;
+ $('xau-sub').textContent=bias==='WAIT'?'Belum ada arah berita yang cukup dominan':'Arah berita menunjukkan kecenderungan '+(score>0?'positif':'negatif');
+ $('xau-impact').textContent=impact;$('xau-coverage').textContent=assessed+' berita';$('xau-signals').textContent=signals.size+' pemicu';
+ $('xau-count').textContent=`${items.length} berita diperiksa · ${assessed} berita memiliki pemicu relevan`;
+ const uniqueReasons=[...new Set(reasons)].slice(0,5);
+ $('xau-reason').textContent=uniqueReasons.length?uniqueReasons.join(' '):'Belum ditemukan pemicu berita yang cukup relevan untuk menentukan bias XAUUSD.';
+ const mix=sentimentMix(items);
+ $('ultra-sentiment').textContent=`${mix.pos} positif · ${mix.neg} negatif · ${mix.mix} campuran`;
+ $('ultra-sentiment-detail').textContent=`Total ${items.length} headline dianalisis`;
+ const macros=detectMacroEvents(items);
+ $('ultra-events').textContent=macros.length+' terdeteksi';
+ $('ultra-events-detail').textContent=macros.join(' · ')||'Belum ada event terdeteksi';
+ updateMaxPanels(items,mix,score,assessed,signals.size);
+ renderHistory(saveHistory(score,bias,assessed));
+}
+function esc(value){
+ return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function articleText(item){
+ return cleanText(getText(item,['title','headline','news_title'])+' '+getText(item,['summary','text','description','content'])).toLowerCase();
+}
+function matchesFilter(item,filter){
+ if(filter==='all')return true;
+ const t=articleText(item),title=cleanText(getText(item,['title','headline','news_title'])).toUpperCase();
+ const keywords={
+  USD:['USD','DOLLAR','FED','FOMC','US CPI','US GDP','TREASURY','PAYROLL'],
+  GOLD:['GOLD','XAU','BULLION','PRECIOUS METAL'],
+  EUR:['EUR','EURO','ECB','EUROZONE'],
+  GBP:['GBP','POUND','STERLING','BOE','BANK OF ENGLAND'],
+  JPY:['JPY','YEN','BOJ','BANK OF JAPAN'],
+  AUD:['AUD','AUSSIE','RBA','AUSTRALIA'],
+  XAUUSD:['GOLD','XAU','BULLION'],
+  EURUSD:['EUR','EURO','ECB','USD','DOLLAR','FED'],
+  GBPUSD:['GBP','POUND','BOE','USD','DOLLAR','FED'],
+  USDJPY:['USD','DOLLAR','FED','JPY','YEN','BOJ'],
+  AUDUSD:['AUD','AUSSIE','RBA','USD','DOLLAR','FED'],
+  GBPJPY:['GBP','POUND','BOE','JPY','YEN','BOJ']
+ };
+ return (keywords[filter]||[filter]).some(k=>title.includes(k)||t.includes(k.toLowerCase()));
+}
+function renderNews(){
+ const filtered=allNews.filter(n=>matchesFilter(n,activeFilter));
+ if(!filtered.length){$('news').innerHTML='<div class="card muted">Belum ada berita untuk filter ini. Coba pilih All news atau refresh feed.</div>';return;}
+ $('news').innerHTML=filtered.map(item=>{
+  const title=cleanText(getText(item,['title','headline','news_title']))||'Judul berita tidak tersedia';
+  const summary=cleanText(getText(item,['summary','text','description','content']));
+  const source=getText(item,['source','provider','category'])||'News feed';
+  const ts=getNewsTimestamp(item),sentiment=classify(title+' '+summary);
+  const url=getText(item,['url','link','article_url']),safeUrl=/^https?:\/\//i.test(url)?url:'';
+  return `<article class="item"><div class="itemtop"><span class="source">${esc(source)}</span><span class="source">${esc(formatAge(ts))}</span></div><div class="headline">${esc(title)}</div>${summary?`<div class="summary">${esc(summary.slice(0,450))}${summary.length>450?'…':''}</div>`:''}<div class="analysis ${sentiment.cls}"><b>${esc(sentiment.label)}</b><br>${esc(sentiment.gold)}</div><div class="meta">${safeUrl?`<a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color:#83bde1">Baca sumber berita ↗</a>`:'Sumber artikel tidak tersedia'}</div></article>`;
+ }).join('');
+}
+function getArray(result){
+ if(Array.isArray(result))return result;
+ for(const key of ['data','articles','events','results'])if(Array.isArray(result?.[key]))return result[key];
+ return [];
+}
+function formatEventTime(value){
+ if(!value)return 'Waktu tidak tersedia';
+ let d;
+ if(typeof value==='number'||/^\d+$/.test(String(value))){
+  let n=Number(value);if(n>0&&n<1e12)n*=1000;d=new Date(n);
+ }else d=new Date(value);
+ if(!Number.isFinite(d.getTime()))return String(value);
+ return d.toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+}
+function renderCalendar(events){
+ const el=$('calendar');
+ if(!events.length){el.innerHTML='<div class="muted">Belum ada jadwal event yang tersedia.</div>';return;}
+ const sorted=[...events].sort((a,b)=>{
+  const getDate=x=>{const v=getText(x,['datetime','date','time','timestamp']);const n=Number(v);return Number.isFinite(n)&&n>0?(n<1e12?n*1000:n):Date.parse(v)||0;};
+  return getDate(a)-getDate(b);
+ });
+ el.innerHTML=sorted.slice(0,35).map(event=>{
+  const name=getText(event,['title','event','name','indicator'])||'Economic event';
+  const currency=getText(event,['currency','country','region'])||'—';
+  const impact=getText(event,['impact','importance'])||'Medium';
+  const level=impact.toLowerCase(),high=level.includes('high')||level.includes('3');
+  const time=getText(event,['datetime','date','time','timestamp']);
+  return `<div class="event"><div class="impact ${high?'high':''}"></div><div><div class="eventtitle">${esc(name)}</div><div class="eventmeta">${esc(currency)} · ${esc(formatEventTime(time))}</div><span class="event-pill ${high?'high':'medium'}">${esc(impact)}</span></div></div>`;
+ }).join('');
+}
+async function loadNews(){
+ $('status').textContent='● LOADING';$('status').style.color='var(--gold)';
+ try{
+  const response=await fetch('/api/news',{cache:'no-store'});
+  if(!response.ok)throw new Error('News API HTTP '+response.status);
+  const result=await response.json();allNews=getArray(result);
+  if(!allNews.length)throw new Error('Feed belum mengirim artikel berita');
+  analyzeXauNews(allNews);renderNews();
+  $('status').textContent='● CONNECTED';$('status').style.color='var(--green)';
+ }catch(error){
+  console.error('News error:',error);$('status').textContent='● NEWS ERROR';$('status').style.color='var(--red)';
+  $('news').innerHTML='<div class="card error">Gagal memuat berita. Periksa koneksi Worker dan endpoint /api/news. '+esc(error.message)+'</div>';
+ }
+}
+async function loadCalendar(){
+ try{
+  const response=await fetch('/api/calendar',{cache:'no-store'});
+  if(!response.ok)throw new Error('Calendar API HTTP '+response.status);
+  const result=await response.json();renderCalendar(getArray(result));
+ }catch(error){console.error('Calendar error:',error);$('calendar').innerHTML='<div class="error">Kalender gagal dimuat. Periksa endpoint /api/calendar.</div>';}
+}
+$('filters').addEventListener('click',event=>{
+ const button=event.target.closest('[data-filter]');if(!button)return;
+ activeFilter=button.dataset.filter;
+ document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b===button));
+ renderNews();
+});
+$('refresh').addEventListener('click',async()=>{
+ $('refresh').textContent='Memuat...';$('refresh').disabled=true;
+ await Promise.all([loadNews(),loadCalendar()]);
+ $('refresh').textContent='Refresh';$('refresh').disabled=false;
+});
+renderHistory(getHistory());
+loadNews();loadCalendar();
+setInterval(()=>{loadNews();loadCalendar();},300000);
+</script>
+</body>
+</html>
