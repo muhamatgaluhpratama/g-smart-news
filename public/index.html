@@ -28,7 +28,11 @@
  </div>
 
  <div class="card"><div class="head"><h2>Latest forex news</h2><button class="refresh" id="refresh">Refresh</button></div>
-  <div class="filters" id="filters"><button class="filter active" data-filter="all">All news</button><button class="filter" data-filter="USD">USD</button><button class="filter" data-filter="GOLD">Gold</button><button class="filter" data-filter="EUR">EUR</button><button class="filter" data-filter="GBP">GBP</button><button class="filter" data-filter="JPY">JPY</button></div>
+  <div class="filters" id="filters">
+   <button class="filter active" data-filter="all">All news</button><button class="filter" data-filter="USD">USD</button><button class="filter" data-filter="GOLD">Gold</button><button class="filter" data-filter="EUR">EUR</button><button class="filter" data-filter="GBP">GBP</button><button class="filter" data-filter="JPY">JPY</button><button class="filter" data-filter="AUD">AUD</button>
+   <span class="muted" style="width:100%;margin-top:5px">Filter pair:</span>
+   <button class="filter" data-filter="XAUUSD">XAUUSD</button><button class="filter" data-filter="EURUSD">EURUSD</button><button class="filter" data-filter="GBPUSD">GBPUSD</button><button class="filter" data-filter="USDJPY">USDJPY</button><button class="filter" data-filter="AUDUSD">AUDUSD</button><button class="filter" data-filter="GBPJPY">GBPJPY</button>
+  </div>
  </div>
  <div class="news" id="news"><div class="card muted">Memuat berita aktual...</div></div>
  <div class="note" style="margin-top:10px">Bias XAUUSD dihitung dari pemicu kata kunci berita forex. Ini bukan model AI generatif, tidak memakai harga XAUUSD live, dan bukan rekomendasi transaksi. Baca artikel sumber untuk konteks lengkap.</div>
@@ -99,10 +103,25 @@ function analyzeXauNews(items){
  $('xau-reason').textContent=reasons.length?[...new Set(reasons)].slice(0,4).join(' '):'Belum ada pemicu kata kunci spesifik yang terdeteksi. WAIT berarti berita belum cukup, bukan prediksi harga diam.';
  $('xau-count').textContent=`${assessed} berita memiliki pemicu kata kunci · cakupan berita ${assessed>=8?'lebih banyak':assessed>=3?'sedang':assessed>0?'terbatas':'belum cukup'}`;
 }
+const filterTerms={
+ XAUUSD:['XAU','GOLD','GOLD PRICE','BULLION','PRECIOUS METAL','DOLLAR','USD','FED','FOMC','TREASURY','US CPI','US INFLATION','US JOBS','REAL YIELD'],
+ EURUSD:['EUR','EURO','EUROZONE','EUROPEAN CENTRAL BANK','ECB','USD','DOLLAR','FED','FOMC','US CPI','US INFLATION','US JOBS'],
+ GBPUSD:['GBP','POUND','STERLING','UNITED KINGDOM','UK ECONOMY','BANK OF ENGLAND','BOE','USD','DOLLAR','FED','FOMC','US CPI','US JOBS'],
+ USDJPY:['USD','DOLLAR','FED','FOMC','US CPI','US JOBS','JPY','YEN','JAPAN','BANK OF JAPAN','BOJ'],
+ AUDUSD:['AUD','AUSTRALIAN DOLLAR','AUSTRALIA','RBA','RESERVE BANK OF AUSTRALIA','CHINA','USD','DOLLAR','FED','FOMC','US CPI'],
+ GBPJPY:['GBP','POUND','STERLING','UNITED KINGDOM','BOE','BANK OF ENGLAND','JPY','YEN','JAPAN','BOJ','BANK OF JAPAN']
+};
 function matches(n,f){
- if(f==='all')return true;const s=(JSON.stringify(n)).toUpperCase();
- if(f==='GOLD')return s.includes('GOLD')||s.includes('XAU')||s.includes('BULLION');
- return s.includes(f)|| (f==='USD'&&s.includes('UNITED STATES'));
+ if(f==='all')return true;
+ const s=cleanText(JSON.stringify(n)).toUpperCase();
+ if(f==='GOLD')return ['GOLD','XAU','BULLION','PRECIOUS METAL'].some(k=>s.includes(k));
+ if(filterTerms[f])return filterTerms[f].some(k=>s.includes(k));
+ if(f==='USD')return s.includes('USD')||s.includes('DOLLAR')||s.includes('UNITED STATES')||s.includes('FED');
+ if(f==='EUR')return s.includes('EUR')||s.includes('EURO')||s.includes('ECB')||s.includes('EUROZONE');
+ if(f==='GBP')return s.includes('GBP')||s.includes('POUND')||s.includes('STERLING')||s.includes('BOE');
+ if(f==='JPY')return s.includes('JPY')||s.includes('YEN')||s.includes('JAPAN')||s.includes('BOJ');
+ if(f==='AUD')return s.includes('AUD')||s.includes('AUSTRALIA')||s.includes('RBA');
+ return s.includes(f);
 }
 function renderNews(){
  const rows=allNews.filter(n=>matches(n,activeFilter));
