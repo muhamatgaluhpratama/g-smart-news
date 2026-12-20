@@ -1,0 +1,1 @@
+# g-smart-news
