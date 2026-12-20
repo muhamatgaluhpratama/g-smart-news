@@ -108,9 +108,9 @@ function renderNews(){
  const rows=allNews.filter(n=>matches(n,activeFilter));
  if(!rows.length){$('news').innerHTML='<div class="card muted">Tidak ada berita untuk filter ini.</div>';return}
  $('news').innerHTML=rows.map(n=>{
-  const title=getText(n,['title','headline','news_title'])||'News headline';
-  const desc=getText(n,['text','description','summary','content']);
-  const source=getText(n,['source','news_source','site'])||'Forex news feed';
+  const title=cleanText(getText(n,['title','headline','news_title']))||'News headline';
+  const desc=cleanText(getText(n,['text','description','summary','content']));
+  const source=cleanText(getText(n,['source','news_source','site']))||'Forex news feed';
   const date=getText(n,['date','published_at','published','datetime']);
   const url=getText(n,['link','url']);
   const a=classify(title+' '+desc);
