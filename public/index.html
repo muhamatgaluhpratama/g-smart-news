@@ -22,7 +22,7 @@
  <div class="note" style="margin-top:10px">Analisis ringkas pada setiap berita menggunakan klasifikasi kata kunci dan konteks pasar. Ini bukan model AI generatif dan bukan rekomendasi transaksi. Baca artikel sumber untuk konteks lengkap.</div>
 </section>
 <aside class="aside">
- <div class="card"><div class="head"><h2>Economic calendar</h2><span class="tag">7 DAYS</span></div><div id="calendar" class="muted">Memuat kalender...</div><div class="meta">Economic calendar by ShowMyTrades</div></div>
+ <div class="card"><div class="head"><h2>Economic calendar</h2><span class="tag">7 DAYS</span></div><div id="calendar" class="muted">Memuat kalender...</div><div class="meta">Economic calendar · public feed</div></div>
  <div class="card"><div class="head"><h2>News impact guide</h2></div>
   <div class="note"><b style="color:#d9e4ef">USD / Federal Reserve</b><br>Data inflasi, tenaga kerja, suku bunga, dan pernyataan Fed dapat mengubah ekspektasi kebijakan moneter.</div><br>
   <div class="note"><b style="color:#d9e4ef">Gold / XAUUSD</b><br>Emas sering sensitif terhadap USD, imbal hasil obligasi, ekspektasi suku bunga, dan risiko geopolitik. Hubungannya tidak selalu searah.</div><br>
@@ -68,7 +68,7 @@ async function loadNews(){
   allNews=Array.isArray(d.data)?d.data:Array.isArray(d.news)?d.news:Array.isArray(d)?d:[];
   $('status').textContent='● NEWS FEED CONNECTED';renderNews();
   if(!allNews.length)$('news').innerHTML='<div class="card muted">Provider terhubung, tetapi belum ada berita pada respons.</div>';
- }catch(e){$('status').textContent='● API NOT READY';$('news').innerHTML=`<div class="card error">${esc(e.message)}<br><br>Pasang FOREX_NEWS_API_TOKEN di file .env lalu restart server.</div>`}
+ }catch(e){$('status').textContent='● API NOT READY';$('news').innerHTML=`<div class="card error">${esc(e.message)}<br><br>Pastikan secret FINNHUB_API_KEY tersedia di Codespaces, lalu restart server.</div>`}
 }
 async function loadCalendar(){
  try{const r=await fetch('/api/calendar'),d=await r.json();if(!r.ok)throw Error(d.error||'Calendar error');
