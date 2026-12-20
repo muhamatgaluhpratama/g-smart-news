@@ -1,9 +1,56 @@
 
+const PAIR_CURRENCIES = {
+  XAUUSD: ["XAU", "GOLD", "USD"],
+  EURUSD: ["EUR", "USD"],
+  GBPUSD: ["GBP", "USD"],
+  USDJPY: ["USD", "JPY"],
+  AUDUSD: ["AUD", "USD"],
+  GBPJPY: ["GBP", "JPY"]
+};
+
+function normalizeNews(item) {
+  const title = item.headline || "Forex market update";
+  const summary = item.summary || "";
+  const related = item.related || "";
+
+  const text = `${title} ${summary} ${related}`.toUpperCase();
+
+  const currencies = ["USD", "EUR", "GBP", "JPY", "AUD", "NZD", "CAD", "CHF"];
+
+  const detectedCurrencies = currencies.filter(currency => {
+    const regex = new RegExp(`\\b${currency}\\b`, "i");
+    return regex.test(text);
+  });
+
+  const matchedPairs = Object.entries(PAIR_CURRENCIES)
+    .filter(([pair, codes]) => {
+      if (pair === "XAUUSD") {
+        return /\b(XAU|GOLD|GOLD PRICE|BULLION)\b/i.test(text) ||
+          (/\bUSD\b/i.test(text) && /\b(GOLD|XAU)\b/i.test(text));
+      }
+
+      return codes.every(code => detectedCurrencies.includes(code));
+    })
+    .map(([pair]) => pair);
+
+  return {
+    title,
+    summary,
+    source: item.source || "Finnhub",
+    datetime: item.datetime || null,
+    url: item.url || "",
+    category: item.category || "forex",
+    related,
+    currencies: detectedCurrencies,
+    matchedPairs
+  };
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // Pemeriksaan status server
+    // STATUS SERVER
     if (url.pathname === "/api/health") {
       return Response.json({
         status: "ok",
@@ -13,16 +60,17 @@ export default {
       });
     }
 
-    // Berita forex Finnhub
+    // BERITA FOREX
     if (url.pathname === "/api/news") {
       if (!env.FINNHUB_API_KEY) {
         return Response.json({
-          error: "FINNHUB_API_KEY belum dipasang di Cloudflare Worker."
+          error: "FINNHUB_API_KEY belum dipasang."
         }, { status: 503 });
       }
 
       try {
         const apiUrl = new URL("https://finnhub.io/api/v1/news");
+
         apiUrl.searchParams.set("category", "forex");
         apiUrl.searchParams.set("token", env.FINNHUB_API_KEY);
 
@@ -40,22 +88,28 @@ export default {
           throw new Error("Format berita Finnhub tidak sesuai.");
         }
 
-        const normalized = data.slice(0, 40).map(item => ({
-          title: item.headline || "Forex market update",
-          summary: item.summary || "",
-          source: item.source || "Finnhub",
-          datetime: item.datetime || null,
-          url: item.url || "",
-          category: item.category || "forex",
-          related: item.related || ""
-        }));
+        const normalized = data
+          .map(normalizeNews)
+          .sort((a, b) => (b.datetime || 0) - (a.datetime || 0));
+
+        const pair = (url.searchParams.get("pair") || "").toUpperCase();
+
+        // Filter opsional berdasarkan pair
+        const filtered = PAIR_CURRENCIES[pair]
+          ? normalized.filter(item => item.matchedPairs.includes(pair))
+          : normalized;
 
         return Response.json({
           provider: "Finnhub",
-          data: normalized,
+          pair: pair || "ALL",
+          total: filtered.length,
+          totalAvailable: normalized.length,
+          data: filtered.slice(0, 60),
           fetchedAt: new Date().toISOString()
         }, {
-          headers: { "Cache-Control": "public, max-age=120" }
+          headers: {
+            "Cache-Control": "public, max-age=120"
+          }
         });
 
       } catch (error) {
@@ -65,7 +119,7 @@ export default {
       }
     }
 
-    // Kalender ekonomi
+    // KALENDER EKONOMI
     if (url.pathname === "/api/calendar") {
       try {
         const calendarUrl =
@@ -85,7 +139,9 @@ export default {
           ...data,
           fetchedAt: new Date().toISOString()
         }, {
-          headers: { "Cache-Control": "public, max-age=300" }
+          headers: {
+            "Cache-Control": "public, max-age=300"
+          }
         });
 
       } catch (error) {
@@ -93,6 +149,11 @@ export default {
           error: `Gagal mengambil kalender: ${error.message}`
         }, { status: 502 });
       }
+    }
+
+    // FILE WEBSITE
+    if (env.ASSETS) {
+      return env.ASSETS.fetch(request);
     }
 
     return new Response("Not Found", { status: 404 });
