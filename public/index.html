@@ -24,6 +24,11 @@
   </div>
   <div style="height:7px;background:#1b2a39;border-radius:9px;overflow:hidden;margin:12px 0"><div id="xau-meter" style="height:100%;width:50%;background:var(--gold);border-radius:9px"></div></div>
   <div class="note" id="xau-reason">Analisis akan muncul setelah berita dimuat.</div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:11px">
+   <div style="background:#0a1420;border:1px solid #1b2b3b;border-radius:9px;padding:9px"><div class="muted">Impact</div><b id="xau-impact" style="font-size:11px">—</b></div>
+   <div style="background:#0a1420;border:1px solid #1b2b3b;border-radius:9px;padding:9px"><div class="muted">Coverage</div><b id="xau-coverage" style="font-size:11px">—</b></div>
+   <div style="background:#0a1420;border:1px solid #1b2b3b;border-radius:9px;padding:9px"><div class="muted">Signals</div><b id="xau-signals" style="font-size:11px">—</b></div>
+  </div>
   <div class="meta" id="xau-count">Belum ada berita yang dinilai.</div>
  </div>
 
@@ -35,7 +40,7 @@
   </div>
  </div>
  <div class="news" id="news"><div class="card muted">Memuat berita aktual...</div></div>
- <div class="note" style="margin-top:10px">Bias XAUUSD dihitung dari pemicu kata kunci berita forex. Ini bukan model AI generatif, tidak memakai harga XAUUSD live, dan bukan rekomendasi transaksi. Baca artikel sumber untuk konteks lengkap.</div>
+ <div class="note" style="margin-top:10px">Analisis XAUUSD PRO memakai heuristik kata kunci, kategori dampak, dan pembobotan usia berita. Bukan model AI generatif, tidak memakai harga XAUUSD live atau data yield aktual, dan bukan rekomendasi transaksi. Verifikasi artikel sumber serta konfirmasi harga sebelum mengambil keputusan.</div>
 </section>
 <aside class="aside">
  <div class="card"><div class="head"><h2>Economic calendar</h2><span class="tag">7 DAYS</span></div><div id="calendar" class="muted">Memuat kalender...</div><div class="meta">Economic calendar · public feed</div></div>
@@ -73,35 +78,59 @@ function classify(text){
 }
 function analyzeXauNews(items){
  const rules=[
-  {w:['dollar weakens','dollar falls','usd falls','weaker dollar','dxy falls','dollar declines','greenback weakens','us dollar slides'],s:2,r:'USD melemah dapat mendukung emas.'},
-  {w:['dollar strengthens','dollar rises','stronger dollar','usd gains','dxy rises','dollar rallies','greenback strengthens','us dollar climbs'],s:-2,r:'USD menguat dapat menekan emas.'},
-  {w:['treasury yields fall','yields decline','lower bond yields','real yields fall','yield drops','bond yields retreat'],s:2,r:'Yield turun dapat mengurangi biaya peluang memegang emas.'},
-  {w:['treasury yields rise','yields climb','higher bond yields','real yields rise','yield jumps','bond yields climb'],s:-2,r:'Yield naik dapat menjadi tekanan bagi emas.'},
-  {w:['fed signals rate cut','fed cuts rates','rate cut','dovish fed','easing cycle'],s:2,r:'Ekspektasi pelonggaran Fed cenderung mendukung emas.'},
-  {w:['fed signals hike','fed hikes rates','rate hike','hawkish fed','higher for longer'],s:-2,r:'Ekspektasi suku bunga tinggi cenderung menekan emas.'},
-  {w:['geopolitical tensions','war escalates','military conflict','safe haven demand','geopolitical risk'],s:1,r:'Risiko geopolitik dapat meningkatkan permintaan safe haven.'},
-  {w:['ceasefire','peace deal','geopolitical tensions ease'],s:-1,r:'Penurunan risiko geopolitik dapat mengurangi permintaan safe haven.'},
-  {w:['inflation hotter than expected','inflation accelerates','hot inflation'],s:-1,r:'Inflasi tinggi dapat mendorong ekspektasi suku bunga lebih tinggi.'},
-  {w:['inflation cools','cooler inflation','inflation softer than expected'],s:1,r:'Inflasi melandai dapat mendukung ekspektasi suku bunga lebih rendah.'}
+  {w:['dollar weakens','dollar falls','usd falls','weaker dollar','dxy falls','dollar declines','greenback weakens','us dollar slides'],s:2,impact:'high',r:'USD melemah: biasanya mendukung emas.'},
+  {w:['dollar strengthens','dollar rises','stronger dollar','usd gains','dxy rises','dollar rallies','greenback strengthens','us dollar climbs'],s:-2,impact:'high',r:'USD menguat: biasanya menekan emas.'},
+  {w:['treasury yields fall','yields decline','lower bond yields','real yields fall','yield drops','bond yields retreat'],s:2,impact:'high',r:'Yield turun: mengurangi biaya peluang memegang emas.'},
+  {w:['treasury yields rise','yields climb','higher bond yields','real yields rise','yield jumps','bond yields climb'],s:-2,impact:'high',r:'Yield naik: dapat menekan emas.'},
+  {w:['fed signals rate cut','fed cuts rates','rate cut','dovish fed','easing cycle','fed easing'],s:2,impact:'high',r:'Ekspektasi Fed lebih dovish: cenderung mendukung emas.'},
+  {w:['fed signals hike','fed hikes rates','rate hike','hawkish fed','higher for longer','fed tightening'],s:-2,impact:'high',r:'Ekspektasi Fed lebih hawkish: cenderung menekan emas.'},
+  {w:['cpi hotter than expected','inflation hotter than expected','inflation accelerates','hot inflation','higher-than-expected inflation'],s:-1,impact:'medium',r:'Inflasi lebih panas dapat mengangkat ekspektasi suku bunga.'},
+  {w:['cpi cooler than expected','inflation cools','cooler inflation','inflation softer than expected','lower-than-expected inflation'],s:1,impact:'medium',r:'Inflasi lebih rendah dapat mendukung ekspektasi pelonggaran.'},
+  {w:['nonfarm payrolls beat','payrolls stronger than expected','jobs growth beats','strong jobs report','unemployment falls'],s:-1,impact:'medium',r:'Data tenaga kerja kuat dapat mendukung USD dan yield.'},
+  {w:['nonfarm payrolls miss','payrolls weaker than expected','weak jobs report','unemployment rises','job losses'],s:1,impact:'medium',r:'Data tenaga kerja lemah dapat menekan USD dan yield.'},
+  {w:['geopolitical tensions','war escalates','military conflict','safe haven demand','geopolitical risk','attack raises fears'],s:1,impact:'medium',r:'Risiko geopolitik dapat meningkatkan permintaan safe haven.'},
+  {w:['ceasefire','peace deal','geopolitical tensions ease'],s:-1,impact:'low',r:'Redanya risiko geopolitik dapat mengurangi permintaan safe haven.'}
  ];
- let score=0, reasons=[], assessed=0;
+ const now=Date.now();
+ let weighted=0,assessed=0,high=0,medium=0,signals=new Set(),reasons=[];
  for(const item of items){
-  const t=cleanText(getText(item,['title','headline'])+' '+getText(item,['summary','text','description'])).toLowerCase();
+  const title=cleanText(getText(item,['title','headline','news_title']));
+  const body=cleanText(getText(item,['summary','text','description','content']));
+  const t=(title+' '+body).toLowerCase();
   if(!t.trim())continue;
-  let local=0, localReasons=[];
-  for(const rule of rules) if(rule.w.some(w=>t.includes(w))){local+=rule.s;localReasons.push(rule.r);}
-  if(local!==0){score+=Math.max(-2,Math.min(2,local));assessed++;reasons.push(...localReasons);}
+  let local=0,localReasons=[],localImpact='low';
+  for(const rule of rules){
+   if(rule.w.some(w=>t.includes(w))){
+    local+=rule.s;localReasons.push(rule.r);
+    if(rule.impact==='high')localImpact='high';
+    else if(rule.impact==='medium'&&localImpact!=='high')localImpact='medium';
+    rule.w.filter(w=>t.includes(w)).forEach(w=>signals.add(w));
+   }
+  }
+  if(!local)continue;
+  const rawDate=getText(item,['datetime','published_at','published','date']);
+  let stamp=Number(rawDate);
+  if(Number.isFinite(stamp)&&stamp>0&&stamp<1e12)stamp*=1000;
+  if(!Number.isFinite(stamp)||stamp<=0)stamp=Date.parse(rawDate);
+  const ageHours=Number.isFinite(stamp)&&stamp>0?Math.max(0,(now-stamp)/3600000):null;
+  const freshness=ageHours===null?0.8:ageHours<=6?1:ageHours<=24?0.85:ageHours<=72?0.6:0.35;
+  const impactWeight=localImpact==='high'?1.35:localImpact==='medium'?1:0.7;
+  weighted+=Math.max(-3,Math.min(3,local))*freshness*impactWeight;
+  assessed++;
+  if(localImpact==='high')high++;else if(localImpact==='medium')medium++;
+  reasons.push(...localReasons);
  }
- score=Math.max(-10,Math.min(10,score));
- let bias='WAIT',color='var(--gold)',explain='Berita belum menunjukkan arah XAUUSD yang cukup konsisten.';
- if(score>=4){bias='BUY BIAS';color='var(--green)';explain='Pemicu berita cenderung mendukung emas. Tetap tunggu konfirmasi harga.';}
- else if(score>=2){bias='BUY BIAS';color='var(--green)';explain='Ada indikasi dukungan terhadap emas, tetapi kekuatannya terbatas.';}
- else if(score<=-4){bias='SELL BIAS';color='var(--red)';explain='Pemicu berita cenderung menekan emas. Tetap tunggu konfirmasi harga.';}
- else if(score<=-2){bias='SELL BIAS';color='var(--red)';explain='Ada indikasi tekanan terhadap emas, tetapi kekuatannya terbatas.';}
+ const score=Math.max(-10,Math.min(10,Math.round(weighted)));
+ const bias=score>=3?'BUY BIAS':score<=-3?'SELL BIAS':'WAIT';
+ const color=bias==='BUY BIAS'?'var(--green)':bias==='SELL BIAS'?'var(--red)':'var(--gold)';
+ const explain=bias==='BUY BIAS'?'Nada berita yang terdeteksi lebih mendukung emas. Tunggu konfirmasi pergerakan harga.':bias==='SELL BIAS'?'Nada berita yang terdeteksi lebih menekan emas. Tunggu konfirmasi pergerakan harga.':'Sinyal berita masih campuran atau belum cukup kuat untuk menentukan bias.';
+ const coverage=assessed>=8?'Luas':assessed>=4?'Sedang':assessed>0?'Terbatas':'Belum ada';
+ const impact=high>=2?'Tinggi':high===1||medium>=2?'Sedang':assessed?'Rendah':'—';
  $('xau-bias').textContent=bias;$('xau-bias').style.color=color;$('xau-sub').textContent=explain;
  $('xau-score').textContent=(score>0?'+':'')+score;$('xau-meter').style.width=((score+10)*5)+'%';$('xau-meter').style.background=color;
- $('xau-reason').textContent=reasons.length?[...new Set(reasons)].slice(0,4).join(' '):'Belum ada pemicu kata kunci spesifik yang terdeteksi. WAIT berarti berita belum cukup, bukan prediksi harga diam.';
- $('xau-count').textContent=`${assessed} berita memiliki pemicu kata kunci · cakupan berita ${assessed>=8?'lebih banyak':assessed>=3?'sedang':assessed>0?'terbatas':'belum cukup'}`;
+ $('xau-reason').textContent=reasons.length?[...new Set(reasons)].slice(0,4).join(' '):'Belum ada pemicu makro spesifik yang cocok pada berita yang diterima. WAIT bukan prediksi bahwa harga akan diam.';
+ $('xau-impact').textContent=impact;$('xau-coverage').textContent=coverage;$('xau-signals').textContent=String(signals.size);
+ $('xau-count').textContent=`${assessed} berita memiliki pemicu · ${high} berdampak tinggi · ${medium} berdampak sedang · pembobotan memperhatikan usia berita`;
 }
 const filterTerms={
  XAUUSD:['XAU','GOLD','GOLD PRICE','BULLION','PRECIOUS METAL','DOLLAR','USD','FED','FOMC','TREASURY','US CPI','US INFLATION','US JOBS','REAL YIELD'],
